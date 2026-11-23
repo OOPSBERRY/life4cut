@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { playShutterSound } from '../utils/sound'
 
-const TOTAL_SHOTS = 12
+const TOTAL_SHOTS = 10
 const COUNTDOWN_SECONDS = 7
 
 function wait(ms) {
