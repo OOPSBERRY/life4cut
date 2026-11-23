@@ -33,6 +33,19 @@ const STICKER_ITEMS = [
   ...TEXT_STICKERS.map((t, i) => ({ id: `text-${i}`, kind: 'text', ...t })),
 ]
 
+// 반짝이 모양 선택 버튼용 아이콘 (캔버스에 그려지는 모양과 같은 형태)
+function GlitterIcon({ type }) {
+  return (
+    <svg viewBox="-10 -10 20 20" width="22" height="22" fill="currentColor" aria-hidden="true">
+      {type === 'circle' && <circle r="6" />}
+      {type === 'star' && (
+        <polygon points="9,0 1.8,1.8 0,9 -1.8,1.8 -9,0 -1.8,-1.8 0,-9 1.8,-1.8" />
+      )}
+      {type === 'cross' && <polygon points="9,0 0.8,0.8 0,9 -0.8,0.8 -9,0 -0.8,-0.8 0,-9 0.8,-0.8" />}
+    </svg>
+  )
+}
+
 export default function DecorateScreen({ frame, slotPhotos, onComplete }) {
   const canvasRef = useRef(null)
   const baseCanvasRef = useRef(null)
@@ -180,19 +193,19 @@ export default function DecorateScreen({ frame, slotPhotos, onComplete }) {
             className={'tool-tab' + (tool === 'pen' ? ' active' : '')}
             onClick={() => setTool('pen')}
           >
-            ✏️ 펜
+            펜
           </button>
           <button
             className={'tool-tab' + (tool === 'sticker' ? ' active' : '')}
             onClick={() => setTool('sticker')}
           >
-            🎀 스티커
+            스티커
           </button>
           <button
             className={'tool-tab' + (tool === 'glitter' ? ' active' : '')}
             onClick={() => setTool('glitter')}
           >
-            ✨ 반짝이
+            반짝이
           </button>
         </div>
 
@@ -215,7 +228,7 @@ export default function DecorateScreen({ frame, slotPhotos, onComplete }) {
                   setPenColor(NEON_COLORS[0])
                 }}
               >
-                💡 네온싸인펜
+                네온펜
               </button>
             </div>
             <div className="pen-colors">
@@ -280,8 +293,9 @@ export default function DecorateScreen({ frame, slotPhotos, onComplete }) {
                 className={'sticker-btn' + (glitterType === g.id ? ' active' : '')}
                 onClick={() => setGlitterType(g.id)}
                 title={g.label}
+                aria-label={g.label}
               >
-                {g.icon}
+                <GlitterIcon type={g.id} />
               </button>
             ))}
             <span className="hint-text">캔버스를 드래그하면 반짝이가 뿌려져요</span>

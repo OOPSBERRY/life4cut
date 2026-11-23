@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import logo from '../assets/logo2.png'
+import logo from '../assets/logo-clear.png'
 
 const SITE_URL = 'https://life4cut-two.vercel.app/'
 
@@ -20,10 +20,37 @@ export default function IntroScreen({ onNext }) {
     <div className="screen intro-screen">
       <div className="camera-anim-stage">
         <div className="shutter-flash" />
-        <span className="camera-body-icon">📷</span>
+        <svg
+          className="camera-body-icon"
+          viewBox="0 0 120 90"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M40 22 L46 11 H74 L80 22" />
+          <rect x="6" y="22" width="108" height="62" rx="6" />
+          <circle cx="60" cy="53" r="20" />
+          <circle cx="60" cy="53" r="11" />
+          <rect x="92" y="31" width="11" height="6" rx="1" />
+        </svg>
         <div className="polaroid">
           <div className="polaroid-photo">
-            <span className="polaroid-photo-emoji">🧑‍🤝‍🧑</span>
+            <svg
+              className="polaroid-photo-figure"
+              viewBox="0 0 100 100"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="38" cy="44" r="10" />
+              <circle cx="63" cy="46" r="10" />
+              <path d="M20 82 Q38 56 56 82" />
+              <path d="M45 84 Q63 58 81 84" />
+            </svg>
           </div>
         </div>
       </div>
@@ -37,7 +64,7 @@ export default function IntroScreen({ onNext }) {
           다음
         </button>
         <button className="btn btn-ghost qr-toggle-btn" onClick={() => setShowQr(true)}>
-          📱 QR코드로 열기
+          QR코드로 열기
         </button>
       </div>
 

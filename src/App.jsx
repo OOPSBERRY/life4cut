@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import logo from './assets/logo2.png'
+import logo from './assets/logo-clear.png'
 import IntroScreen from './components/IntroScreen'
 import FrameSelectScreen from './components/FrameSelectScreen'
 import CaptureScreen from './components/CaptureScreen'

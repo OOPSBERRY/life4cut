@@ -1,3 +1,14 @@
+export const CANVAS_FONT = 'Pretendard, -apple-system, sans-serif'
+
+// 캔버스는 글꼴이 로드되기 전에 그리면 기본 글꼴로 찍히므로 미리 불러온다
+export function loadCanvasFonts() {
+  if (!document.fonts?.load) return Promise.resolve()
+  return Promise.all([
+    document.fonts.load(`300 26px Pretendard`, '교실 네컷 2026'),
+    document.fonts.load(`400 44px Pretendard`, '교실 네컷 2026'),
+  ]).catch(() => {})
+}
+
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image()
@@ -56,13 +67,13 @@ function drawFrameChrome(ctx, template) {
   ctx.fillStyle = accentColor
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.font = 'bold 44px "Segoe UI", sans-serif'
+  ctx.font = `400 44px ${CANVAS_FONT}`
   ctx.fillText('교실 네컷', width / 2, template.headerHeight / 2 + 10)
 
   // 푸터 날짜
   const dateStr = new Date().toLocaleDateString('ko-KR')
   ctx.fillStyle = '#999999'
-  ctx.font = '26px "Segoe UI", sans-serif'
+  ctx.font = `300 26px ${CANVAS_FONT}`
   ctx.fillText(dateStr, width / 2, height - template.footerHeight / 2)
 }
 
@@ -73,6 +84,7 @@ export async function composeFrame(template, slotPhotos) {
   canvas.height = template.height
   const ctx = canvas.getContext('2d')
 
+  await loadCanvasFonts()
   drawFrameChrome(ctx, template)
 
   const images = await Promise.all(
@@ -233,7 +245,7 @@ function renderTextSticker(ctx, action) {
   ctx.save()
   ctx.translate(action.x, action.y)
   ctx.rotate((action.rotation * Math.PI) / 180)
-  ctx.font = `bold ${action.fontSize}px "Segoe UI", sans-serif`
+  ctx.font = `400 ${action.fontSize}px ${CANVAS_FONT}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
 
@@ -318,9 +330,9 @@ function drawCrossGlitter(ctx, x, y, r, color) {
 const GLITTER_COLORS = ['#ffd700', '#ffffff', '#fff176', '#ffb6c1']
 
 export const GLITTER_TYPES = [
-  { id: 'star', label: '별', icon: '✨' },
-  { id: 'circle', label: '동글', icon: '⚪' },
-  { id: 'cross', label: '십자', icon: '✦' },
+  { id: 'star', label: '별' },
+  { id: 'circle', label: '동글' },
+  { id: 'cross', label: '십자' },
 ]
 
 function drawGlitterShape(ctx, x, y, r, color, glitterType) {
