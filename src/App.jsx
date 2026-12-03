@@ -14,12 +14,14 @@ function App() {
   const [frame, setFrame] = useState(null)
   const [photos, setPhotos] = useState([])
   const [slotPhotos, setSlotPhotos] = useState([])
+  const [mirrored, setMirrored] = useState(false)
   const [resultImage, setResultImage] = useState(null)
 
   function resetAll() {
     setFrame(null)
     setPhotos([])
     setSlotPhotos([])
+    setMirrored(false)
     setResultImage(null)
     setStep('intro')
   }
@@ -77,8 +79,10 @@ function App() {
             frame={frame}
             photos={photos}
             initialSlotPhotos={slotPhotos}
-            onComplete={(assigned) => {
+            initialMirrored={mirrored}
+            onComplete={(assigned, flip) => {
               setSlotPhotos(assigned)
+              setMirrored(flip)
               setStep('decorate')
             }}
           />
@@ -88,6 +92,7 @@ function App() {
           <DecorateScreen
             frame={frame}
             slotPhotos={slotPhotos}
+            mirrored={mirrored}
             onComplete={(dataUrl) => {
               setResultImage(dataUrl)
               setStep('result')

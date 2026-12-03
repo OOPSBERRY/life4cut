@@ -1,7 +1,14 @@
 import { useState } from 'react'
 
-export default function ArrangeScreen({ frame, photos, initialSlotPhotos, onComplete }) {
+export default function ArrangeScreen({
+  frame,
+  photos,
+  initialSlotPhotos,
+  initialMirrored,
+  onComplete,
+}) {
   const [slotPhotos, setSlotPhotos] = useState(initialSlotPhotos)
+  const [mirrored, setMirrored] = useState(initialMirrored)
   const [activeSlot, setActiveSlot] = useState(0)
 
   function handleSlotClick(idx) {
@@ -26,7 +33,18 @@ export default function ArrangeScreen({ frame, photos, initialSlotPhotos, onComp
       <h2>프레임에 넣을 사진을 골라주세요</h2>
       <p className="hint-text">칸을 선택한 뒤, 아래에서 사진을 눌러 채워주세요.</p>
 
-      <div className="arrange-slots" style={{ '--slot-aspect': slotAspect }}>
+      <button
+        className={'btn btn-ghost toggle-btn' + (mirrored ? ' active' : '')}
+        aria-pressed={mirrored}
+        onClick={() => setMirrored((m) => !m)}
+      >
+        좌우반전 {mirrored ? '켜짐' : '꺼짐'}
+      </button>
+
+      <div
+        className={'arrange-slots' + (mirrored ? ' mirrored' : '')}
+        style={{ '--slot-aspect': slotAspect }}
+      >
         {frame.slots.map((slot, idx) => (
           <button
             key={idx}
@@ -42,7 +60,7 @@ export default function ArrangeScreen({ frame, photos, initialSlotPhotos, onComp
         ))}
       </div>
 
-      <div className="thumb-row selectable">
+      <div className={'thumb-row selectable' + (mirrored ? ' mirrored' : '')}>
         {photos.map((photo, i) => (
           <button
             key={i}
@@ -57,7 +75,7 @@ export default function ArrangeScreen({ frame, photos, initialSlotPhotos, onComp
       <button
         className="btn btn-primary btn-large"
         disabled={!allFilled}
-        onClick={() => onComplete(slotPhotos)}
+        onClick={() => onComplete(slotPhotos, mirrored)}
       >
         다음: 꾸미기
       </button>

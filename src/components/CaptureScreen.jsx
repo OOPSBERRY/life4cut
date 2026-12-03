@@ -18,15 +18,20 @@ export default function CaptureScreen({ onComplete }) {
   const [running, setRunning] = useState(false)
   const [countdown, setCountdown] = useState(null)
   const [flash, setFlash] = useState(false)
+  // 'user' = 전면(셀카), 'environment' = 후면
+  const [facing, setFacing] = useState('user')
+  const [canSwitch, setCanSwitch] = useState(false)
+  const isFront = facing === 'user'
 
   useEffect(() => {
     let active = true
     cancelledRef.current = false
+    setCameraError(null)
 
     async function startCamera() {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
+          video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } },
           audio: false,
         })
         if (!active) {
@@ -36,6 +41,11 @@ export default function CaptureScreen({ onComplete }) {
         streamRef.current = stream
         if (videoRef.current) {
           videoRef.current.srcObject = stream
+        }
+        // 카메라 권한을 받은 뒤에야 기기 목록이 정확히 나오므로 여기서 확인
+        const devices = await navigator.mediaDevices.enumerateDevices()
+        if (active) {
+          setCanSwitch(devices.filter((d) => d.kind === 'videoinput').length > 1)
         }
       } catch {
         setCameraError(
@@ -50,8 +60,9 @@ export default function CaptureScreen({ onComplete }) {
       active = false
       cancelledRef.current = true
       streamRef.current?.getTracks().forEach((t) => t.stop())
+      streamRef.current = null
     }
-  }, [])
+  }, [facing])
 
   function captureOneFrame() {
     const video = videoRef.current
@@ -61,9 +72,11 @@ export default function CaptureScreen({ onComplete }) {
     canvas.width = w
     canvas.height = h
     const ctx = canvas.getContext('2d')
-    // 화면에 보이는 대로(좌우 반전) 저장
-    ctx.translate(w, 0)
-    ctx.scale(-1, 1)
+    // 화면에 보이는 대로 저장: 전면 카메라는 거울처럼 좌우 반전, 후면은 그대로
+    if (isFront) {
+      ctx.translate(w, 0)
+      ctx.scale(-1, 1)
+    }
     ctx.drawImage(video, 0, 0, w, h)
     return canvas.toDataURL('image/jpeg', 0.9)
   }
@@ -104,10 +117,25 @@ export default function CaptureScreen({ onComplete }) {
         <p className="error-text">{cameraError}</p>
       ) : (
         <div className="camera-wrap">
-          <video ref={videoRef} autoPlay playsInline muted className="camera-video" />
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className={'camera-video' + (isFront ? ' mirrored' : '')}
+          />
           {flash && <div className="camera-flash" />}
           {countdown && <div className="countdown-overlay">{countdown}</div>}
         </div>
+      )}
+
+      {!running && canSwitch && !cameraError && (
+        <button
+          className="btn btn-ghost"
+          onClick={() => setFacing(isFront ? 'environment' : 'user')}
+        >
+          {isFront ? '후면 카메라로 바꾸기' : '전면 카메라로 바꾸기'}
+        </button>
       )}
 
       {!running && (

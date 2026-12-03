@@ -1,3 +1,6 @@
+import { drawCuteSticker } from '../stickers/cuteStickers'
+import { drawImageSticker } from '../stickers/fluentStickers'
+
 export const CANVAS_FONT = 'Pretendard, -apple-system, sans-serif'
 
 // 캔버스는 글꼴이 로드되기 전에 그리면 기본 글꼴로 찍히므로 미리 불러온다
@@ -19,7 +22,7 @@ function loadImage(src) {
 }
 
 // 슬롯 영역을 꽉 채우도록 이미지를 잘라서 그리기 (object-fit: cover와 동일한 방식)
-function drawImageCover(ctx, img, slot, radius = 16) {
+function drawImageCover(ctx, img, slot, radius = 16, mirrored = false) {
   const scale = Math.max(slot.w / img.width, slot.h / img.height)
   const drawW = img.width * scale
   const drawH = img.height * scale
@@ -29,6 +32,11 @@ function drawImageCover(ctx, img, slot, radius = 16) {
   ctx.save()
   drawRoundedRectPath(ctx, slot.x, slot.y, slot.w, slot.h, radius)
   ctx.clip()
+  if (mirrored) {
+    // 칸의 가운데를 기준으로 좌우 뒤집기
+    ctx.translate(slot.x * 2 + slot.w, 0)
+    ctx.scale(-1, 1)
+  }
   ctx.drawImage(img, dx, dy, drawW, drawH)
   ctx.restore()
 }
@@ -78,7 +86,7 @@ function drawFrameChrome(ctx, template) {
 }
 
 // 프레임 배경 + 배치된 사진들을 하나의 캔버스로 합성
-export async function composeFrame(template, slotPhotos) {
+export async function composeFrame(template, slotPhotos, mirrored = false) {
   const canvas = document.createElement('canvas')
   canvas.width = template.width
   canvas.height = template.height
@@ -93,7 +101,7 @@ export async function composeFrame(template, slotPhotos) {
 
   images.forEach((img, i) => {
     if (!img) return
-    drawImageCover(ctx, img, template.slots[i])
+    drawImageCover(ctx, img, template.slots[i], 16, mirrored)
   })
 
   return canvas
@@ -351,6 +359,9 @@ export function renderAction(ctx, action) {
   if (action.type === 'stroke') renderStroke(ctx, action)
   else if (action.type === 'sticker') renderSticker(ctx, action)
   else if (action.type === 'textSticker') renderTextSticker(ctx, action)
+  else if (action.type === 'imageSticker') drawImageSticker(ctx, action)
+  else if (action.type === 'cuteSticker')
+    drawCuteSticker(ctx, action.id, action.x, action.y, action.size, action.rotation)
   else if (action.type === 'glitter') renderGlitter(ctx, action)
 }
 

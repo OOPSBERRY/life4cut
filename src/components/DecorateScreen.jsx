@@ -6,11 +6,11 @@ import {
   redrawAll,
   GLITTER_TYPES,
 } from '../utils/canvasUtils'
+import { CUTE_STICKERS, drawCuteSticker } from '../stickers/cuteStickers'
+import { FLUENT_STICKERS, preloadSticker } from '../stickers/fluentStickers'
 
 const PEN_COLORS = ['#222222', '#ff4757', '#ffa502', '#2ed573', '#1e90ff', '#ff6fa5']
 const NEON_COLORS = ['#ff2e9a', '#39ff88', '#00e5ff', '#fffb00', '#b967ff']
-
-const EMOJI_STICKERS = ['❤️', '⭐', '🎉', '👑', '💕', '✨', '🌈', '🎀']
 
 const TEXT_STICKERS = [
   { value: '야호! 방학이다!', shape: 'burst', bg: '#ffe066', textColor: '#495057' },
@@ -26,12 +26,41 @@ const TEXT_STICKERS = [
   { value: '신난다', shape: 'burst', bg: '#ffe066', textColor: '#7c4a03' },
   { value: '최고', shape: 'pill', bg: '#ffffff', textColor: '#e64980', border: '#ffb3c6' },
   { value: '추억 쌓기', shape: 'burst', bg: '#ffc9de', textColor: '#a61e4d' },
+  { value: '찰칵!', shape: 'burst', bg: '#ffe066', textColor: '#7c4a03' },
+  { value: '우리 반 최고', shape: 'ribbon', bg: '#ff8fab', textColor: '#ffffff' },
+  { value: '브이~', shape: 'cloud', bg: '#d0bfff', textColor: '#5f3dc4' },
+  { value: '오늘도 맑음', shape: 'cloud', bg: '#a5d8ff', textColor: '#1864ab' },
+  { value: '친구야 고마워', shape: 'ribbon', bg: '#ffa94d', textColor: '#ffffff' },
+  { value: '짱친', shape: 'burst', bg: '#ffc9de', textColor: '#a61e4d' },
+]
+
+const STICKER_GROUPS = [
+  { id: 'image', label: '이모지' },
+  { id: 'cute', label: '그림' },
+  { id: 'text', label: '글자' },
 ]
 
 const STICKER_ITEMS = [
-  ...EMOJI_STICKERS.map((value) => ({ id: value, kind: 'emoji', value })),
+  ...FLUENT_STICKERS.map((f) => ({ id: `fluent-${f.id}`, kind: 'image', value: f.src, label: f.label })),
+  ...CUTE_STICKERS.map((c) => ({ id: `cute-${c.id}`, kind: 'cute', value: c.id, label: c.label })),
   ...TEXT_STICKERS.map((t, i) => ({ id: `text-${i}`, kind: 'text', ...t })),
 ]
+
+// 스티커 고르는 버튼 안에 실제 스티커 모양을 작게 그려서 보여줌
+function CuteStickerThumb({ id }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const canvas = ref.current
+    const dpr = window.devicePixelRatio || 1
+    const size = 36
+    canvas.width = size * dpr
+    canvas.height = size * dpr
+    const ctx = canvas.getContext('2d')
+    ctx.scale(dpr, dpr)
+    drawCuteSticker(ctx, id, size / 2, size / 2, size * 0.92)
+  }, [id])
+  return <canvas ref={ref} style={{ width: 36, height: 36 }} aria-hidden="true" />
+}
 
 // 반짝이 모양 선택 버튼용 아이콘 (캔버스에 그려지는 모양과 같은 형태)
 function GlitterIcon({ type }) {
@@ -46,7 +75,7 @@ function GlitterIcon({ type }) {
   )
 }
 
-export default function DecorateScreen({ frame, slotPhotos, onComplete }) {
+export default function DecorateScreen({ frame, slotPhotos, mirrored, onComplete }) {
   const canvasRef = useRef(null)
   const baseCanvasRef = useRef(null)
   const draftRef = useRef(null)
@@ -58,11 +87,12 @@ export default function DecorateScreen({ frame, slotPhotos, onComplete }) {
   const [penColor, setPenColor] = useState(PEN_COLORS[0])
   const [penWidth, setPenWidth] = useState(Math.round(frame.width * 0.015))
   const [stickerItem, setStickerItem] = useState(STICKER_ITEMS[0])
+  const [stickerGroup, setStickerGroup] = useState(STICKER_GROUPS[0].id)
   const [glitterType, setGlitterType] = useState(GLITTER_TYPES[0].id)
 
   useEffect(() => {
     let cancelled = false
-    composeFrame(frame, slotPhotos).then((canvas) => {
+    composeFrame(frame, slotPhotos, mirrored).then((canvas) => {
       if (cancelled) return
       baseCanvasRef.current = canvas
       if (canvasRef.current) {
@@ -74,7 +104,7 @@ export default function DecorateScreen({ frame, slotPhotos, onComplete }) {
     return () => {
       cancelled = true
     }
-  }, [frame, slotPhotos])
+  }, [frame, slotPhotos, mirrored])
 
   function redraw() {
     if (!ready || !canvasRef.current || !baseCanvasRef.current) return
@@ -116,6 +146,28 @@ export default function DecorateScreen({ frame, slotPhotos, onComplete }) {
           bg: stickerItem.bg,
           textColor: stickerItem.textColor,
           border: stickerItem.border,
+        })
+      } else if (stickerItem.kind === 'image') {
+        const item = stickerItem
+        // 그림 파일이 로드된 뒤에 붙여야 캔버스에 바로 그려진다
+        preloadSticker(item.value).then(() =>
+          commitAction({
+            type: 'imageSticker',
+            src: item.value,
+            x: pos.x,
+            y: pos.y,
+            size: Math.round(frame.width * 0.17),
+            rotation: Math.random() * 20 - 10,
+          })
+        )
+      } else if (stickerItem.kind === 'cute') {
+        commitAction({
+          type: 'cuteSticker',
+          id: stickerItem.value,
+          x: pos.x,
+          y: pos.y,
+          size: Math.round(frame.width * 0.16),
+          rotation: Math.random() * 20 - 10,
         })
       } else {
         commitAction({
@@ -264,8 +316,28 @@ export default function DecorateScreen({ frame, slotPhotos, onComplete }) {
         )}
 
         {tool === 'sticker' && (
+          <div className="pen-style-tabs sticker-group-tabs">
+            {STICKER_GROUPS.map((g) => (
+              <button
+                key={g.id}
+                className={'pen-style-btn' + (stickerGroup === g.id ? ' active' : '')}
+                onClick={() => {
+                  setStickerGroup(g.id)
+                  // 그룹을 바꾸면 그 그룹의 첫 스티커를 바로 골라 둔다
+                  if (stickerItem.kind !== g.id) {
+                    setStickerItem(STICKER_ITEMS.find((it) => it.kind === g.id))
+                  }
+                }}
+              >
+                {g.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {tool === 'sticker' && (
           <div className="tool-options">
-            {STICKER_ITEMS.map((item) => (
+            {STICKER_ITEMS.filter((item) => item.kind === stickerGroup).map((item) => (
               <button
                 key={item.id}
                 className={
@@ -278,8 +350,16 @@ export default function DecorateScreen({ frame, slotPhotos, onComplete }) {
                     : undefined
                 }
                 onClick={() => setStickerItem(item)}
+                title={item.label}
+                aria-label={item.label}
               >
-                {item.value}
+                {item.kind === 'cute' ? (
+                  <CuteStickerThumb id={item.value} />
+                ) : item.kind === 'image' ? (
+                  <img src={item.value} alt="" className="sticker-img" draggable="false" />
+                ) : (
+                  item.value
+                )}
               </button>
             ))}
           </div>
